@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/modem/qcom,sdx55-mhi.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: Qualcomm SDX55 modem on PCIe
+
+maintainers:
+  - Manivannan Sadhasivam <mani@kernel.org>
+
+description: |
+  SDX55 uses MHI over PCIe. A soldered flashless part can share PCI and
+  subsystem IDs with a module containing flash. Describe the absence of
+  flash so the host can supply the bootloader and expose Sahara channels.
+
+properties:
+  compatible:
+    const: pci17cb,306
+
+  reg:
+    maxItems: 1
+
+  qcom,flashless:
+    type: boolean
+    description:
+      The modem has no local boot flash and needs host-provided images.
+
+required:
+  - compatible
+  - reg
+
+additionalProperties: false
+
+examples:
+  - |
+    pcie {
+        #address-cells = <3>;
+        #size-cells = <2>;
+
+        modem@0,0 {
+            compatible = "pci17cb,306";
+            reg = <0x10000 0 0 0 0>;
+            qcom,flashless;
+        };
+    };
