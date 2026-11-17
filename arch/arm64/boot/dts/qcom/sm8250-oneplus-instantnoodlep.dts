@@ -542,3 +542,8 @@
 	vdda-pll-supply = <&vreg_l18a_0p92>;
 	status = "okay";
 };
+
+&slpi {
+	firmware-name = "qcom/sm8250/OnePlus/instantnoodlep/slpi.mbn";
+	status = "okay";
+};
