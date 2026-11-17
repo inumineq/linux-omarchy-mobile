@@ -12,6 +12,7 @@
 #include <linux/device.h>
 #include <linux/mhi.h>
 #include <linux/module.h>
+#include <linux/property.h>
 #include <linux/pci.h>
 #include <linux/pm_runtime.h>
 #include <linux/timer.h>
@@ -413,6 +414,46 @@ static const struct mhi_pci_dev_info mhi_qcom_sdx55_info = {
 	.dma_data_width = 32,
 	.mru_default = 32768,
 	.sideband_wake = false,
+};
+
+/*
+ * Flashless SDX55 wiring and channel numbers: Timo (darknagel), public
+ * instantnoodlep reference, commit 65b22ce9f236, patches 17, 20 and 31.
+ * Keep the no-burst IP_HW0 quirk local to this profile. No Firehose or EDL.
+ */
+static const struct mhi_channel_config mhi_sdx55_flashless_channels[] = {
+	MHI_CHANNEL_CONFIG_UL_SBL(2, "SAHARA", 128, 0),
+	MHI_CHANNEL_CONFIG_DL_SBL(3, "SAHARA", 32, 0),
+	MHI_CHANNEL_CONFIG_UL(4, "DIAG", 16, 1),
+	MHI_CHANNEL_CONFIG_DL(5, "DIAG", 16, 1),
+	MHI_CHANNEL_CONFIG_UL(12, "MBIM", 4, 0),
+	MHI_CHANNEL_CONFIG_DL(13, "MBIM", 4, 0),
+	MHI_CHANNEL_CONFIG_UL(14, "QMI", 4, 0),
+	MHI_CHANNEL_CONFIG_DL(15, "QMI", 4, 0),
+	MHI_CHANNEL_CONFIG_UL(20, "IPCR", 8, 0),
+	MHI_CHANNEL_CONFIG_DL(21, "IPCR", 8, 0),
+	MHI_CHANNEL_CONFIG_UL(46, "IP_SW0", 64, 2),
+	MHI_CHANNEL_CONFIG_DL(47, "IP_SW0", 64, 3),
+	MHI_CHANNEL_CONFIG_UL(100, "IP_HW0", 128, 4),
+	MHI_CHANNEL_CONFIG_DL(101, "IP_HW0", 128, 5),
+};
+
+static const struct mhi_controller_config mhi_sdx55_flashless_config = {
+	.max_channels = 128,
+	.timeout_ms = 20000,
+	.num_channels = ARRAY_SIZE(mhi_sdx55_flashless_channels),
+	.ch_cfg = mhi_sdx55_flashless_channels,
+	.num_events = ARRAY_SIZE(modem_qcom_v1_mhi_events),
+	.event_cfg = modem_qcom_v1_mhi_events,
+};
+
+static const struct mhi_pci_dev_info mhi_sdx55_flashless_info = {
+	.name = "qcom-sdx55m-flashless",
+	.fw = "qcom/sdx55m/sbl1.mbn",
+	.config = &mhi_sdx55_flashless_config,
+	.bar_num = MHI_PCI_DEFAULT_BAR_NUM,
+	.dma_data_width = 32,
+	.mru_default = 32768,
 };
 
 static const struct mhi_pci_dev_info mhi_qcom_sdx35_info = {
@@ -1370,6 +1411,11 @@ static int mhi_pci_probe(struct pci_dev *pdev, const struct pci_device_id *id)
 	struct mhi_controller *mhi_cntrl;
 	unsigned int dma_data_width;
 	int err;
+
+	/* The soldered flashless part shares a subsystem ID with Foxconn. */
+	if (pdev->vendor == PCI_VENDOR_ID_QCOM && pdev->device == 0x0306 &&
+	    device_property_read_bool(&pdev->dev, "qcom,flashless"))
+		info = &mhi_sdx55_flashless_info;
 
 	dev_info(&pdev->dev, "MHI PCI device found: %s\n", info->name);
 

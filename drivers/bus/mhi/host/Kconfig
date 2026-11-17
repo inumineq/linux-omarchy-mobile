@@ -21,6 +21,15 @@ config MHI_BUS_DEBUG
 	  reading and/or modifying some values within the MHI controller
 	  for debug and test purposes.
 
+config MHI_BUS_SAHARA
+	tristate "Bounded Sahara image loader for flashless SDX55"
+	depends on MHI_BUS
+	help
+	  Serve allowlisted firmware images over the SBL SAHARA channel of a
+	  flashless SDX55. Private EFS/DDR state, memory dumps and state sync
+	  are deliberately unsupported. A request for these stops the loader.
+	  No modem partition access or persistent state storage is provided.
+
 config MHI_BUS_PCI_GENERIC
 	tristate "MHI PCI controller driver"
 	depends on MHI_BUS
