@@ -485,6 +485,13 @@
 	};
 };
 
+/* Public instantnoodlep reference: darknagel, patches 18 and 19. */
+&intc {
+	msi-controller;
+	mbi-ranges = <832 32>;
+	mbi-alias = <0x0 0x17a10000>;
+};
+
 &mdss {
 	status = "okay";
 };
@@ -551,6 +558,30 @@
 		vddpcie0p9-supply = <&vreg_pmu_pcie_0p9>;
 		vddpcie1p8-supply = <&vreg_pmu_pcie_1p8>;
 	};
+};
+
+&pcie2 {
+	/delete-property/ perst-gpios;
+	/delete-property/ wake-gpios;
+	msi-parent = <&intc>;
+	status = "okay";
+
+	pcie@0 {
+		reset-gpios = <&tlmm 85 GPIO_ACTIVE_LOW>;
+		wake-gpios = <&tlmm 87 GPIO_ACTIVE_LOW>;
+
+		modem@0,0 {
+			compatible = "pci17cb,306";
+			reg = <0x10000 0x0 0x0 0x0 0x0>;
+			qcom,flashless;
+		};
+	};
+};
+
+&pcie2_phy {
+	vdda-phy-supply = <&vreg_l5a_0p88>;
+	vdda-pll-supply = <&vreg_l9a_1p2>;
+	status = "okay";
 };
 
 &pm8150_gpios {
