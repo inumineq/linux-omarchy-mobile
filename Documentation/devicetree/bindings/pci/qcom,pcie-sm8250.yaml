@@ -76,6 +76,11 @@ properties:
       - const: msi7
       - const: global
 
+  msi-parent:
+    maxItems: 1
+    description:
+      External MSI controller when endpoint writes bypass the internal MSI receiver.
+
   resets:
     maxItems: 1
 
