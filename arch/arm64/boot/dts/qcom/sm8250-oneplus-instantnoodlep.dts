@@ -14,6 +14,7 @@
 #include <dt-bindings/regulator/qcom,rpmh-regulator.h>
 #include "sm8250.dtsi"
 #include "pm8150.dtsi"
+#include "pm8150b.dtsi"
 #include "pm8150l.dtsi"
 
 /*
@@ -42,6 +43,17 @@
 
 	qcom,msm-id = <0x164 0x10000>, <0x164 0x20001>;
 	qcom,board-id = <0x08 0x00>, <0x00 0x00>;
+
+	/*
+	 * For the charger only: the fuel gauge must not reference this node,
+	 * see &i2c16. 4.35 V is the rated cell voltage, used only without
+	 * the fuel-gauge policy; 2 A is the stock normal-temperature limit.
+	 */
+	charger_battery: battery {
+		compatible = "simple-battery";
+		voltage-max-design-microvolt = <4350000>;
+		constant-charge-current-max-microamp = <2000000>;
+	};
 
 	chosen {
 		#address-cells = <2>;
@@ -398,7 +410,7 @@
 	 * simple-battery node on every probe. The gauge stays as the stock
 	 * firmware left it.
 	 */
-	fuel-gauge@55 {
+	fuel_gauge: fuel-gauge@55 {
 		compatible = "ti,bq27411";
 		reg = <0x55>;
 	};
@@ -460,6 +472,13 @@
 		input-enable;
 		bias-pull-up;
 	};
+};
+
+&pm8150b_charger {
+	monitored-battery = <&charger_battery>;
+	/* The gauge at the cell decides when the battery is full, as in stock. */
+	qcom,fuel-gauge = <&fuel_gauge>;
+	status = "okay";
 };
 
 &pon_pwrkey {
